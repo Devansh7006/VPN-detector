@@ -1,16 +1,20 @@
-# React + Vite
+# VPN Detector UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The FastAPI dashboard and Chromium popup share this React application. The only network request for status is a single GET to `/api/status` per check. On success the server supplies exactly `Connected` or `Not connected`. Network errors, invalid responses and timeouts show a retry action. The browser stores only the theme preference.
 
-Currently, two official plugins are available:
+## Develop
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the [local API](../README.md#network-dashboard) on port 8000. Then run these commands from this directory with Node.js 22.12+ and npm.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Vite proxies the API on port 5173. Use `npm run lint` and `npm run build` before publishing. The local server prefers the generated dist folder when present. Restart the server after building.
 
-## Expanding the Oxlint configuration
+## Publish the bundle
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Copy the contents of dist into the repository's frontend folder, removing superseded hashed assets. Commit the source and bundle together. Both the Python launcher's fallback and the extension manifest use frontend/index.html. Keep asset references relative and include the Inter license.
+
+Check mobile and desktop sizes, both themes, the help dialog, refresh and failure recovery. For a popup test, run the local API and load the directory containing manifest.json as an unpacked extension. The popup requests only the local loopback endpoint.

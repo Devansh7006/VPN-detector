@@ -49,4 +49,4 @@ The MCP client may send the returned label to its model under its own privacy se
 
 Connected means the OS reported a VPN or the local evidence suggests an active tunnel. This includes split tunnels and mesh connections, which may carry only some traffic. Not connected means no qualifying signal was found. It cannot prove that all traffic is direct. The optional website estimate means the visitor IP is or is not listed as an anonymous VPN at lookup time.
 
-This folder is a standalone distribution. The original dashboard and its detailed network analysis are separate. MIT licensed.
+This folder is a standalone distribution. The dashboard now uses this same status function. Detailed diagnostics remain separate. MIT licensed.

@@ -21,6 +21,11 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
+# Reuse the local detector from the source checkout. Its MCP dependencies are
+# imported lazily only by the stdio server.
+sys.path.insert(0, str(BASE_DIR / "vpn-mcp"))
+from vpn_status import StatusUnavailable, check_vpn_status
+
 from backend.signatures import identify_vpn, KNOWN_PROVIDERS
 from backend.system_inspector import inspect_system_network
 from backend.network_detector import fetch_public_network_details
@@ -88,6 +93,16 @@ async def serve_dashboard():
         return FileResponse(str(index_file))
     return HTMLResponse("<h2>VPN Analyzer backend is running.</h2>")
 
+
+
+@app.get("/api/status")
+def local_status():
+    """Run one host-only check on a worker thread, without public IP lookups."""
+    headers = {"Cache-Control": "no-store"}
+    try:
+        return JSONResponse({"status": check_vpn_status()}, headers=headers)
+    except StatusUnavailable:
+        return JSONResponse({"detail": "VPN status unavailable"}, status_code=503, headers=headers)
 
 
 # ---------- Core Advanced Intelligence API ----------
@@ -311,7 +326,7 @@ def predict_legacy(payload: PredictRequest):
 
 @app.get("/{file_path:path}")
 async def serve_static_root(file_path: str):
-    """Fallback static files handler for root assets (world_map.svg, icons, etc.)."""
+    """Fallback static files handler for root assets."""
     if REACT_DIST_DIR.exists():
         react_target = REACT_DIST_DIR / file_path
         if react_target.exists() and react_target.is_file():

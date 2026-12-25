@@ -10,7 +10,7 @@
 
 On Linux the detector reads active NetworkManager VPN profiles where available, plus iproute2 JSON for link kinds and both IP families across routing tables. On macOS it reads scutil network connections and netstat routes. On Windows it reads current and all-user VPN profiles, active adapter descriptions and routes through a fixed noninteractive PowerShell command. Only the final label leaves the MCP tool. Local commands are optional and time bounded.
 
-## Why the rules differ from the dashboard
+## Why the rules differ from the legacy diagnostic API
 
 In the original VPN-detector checkout ec88e87, backend/signatures.py could mark a hosting network, a proxy flag or the presence of a listed adapter as a VPN. The first status tool relied heavily on names. This release deliberately excludes DNS resolver choice, ISP, standalone MTU, foreign location, hosting status and generic proxy flags. They are common in ordinary networks. A DNS-only Cloudflare setup, for instance, does not establish a device traffic tunnel.
 

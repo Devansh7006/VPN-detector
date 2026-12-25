@@ -9,14 +9,14 @@ Check whether the current device appears to have an active VPN tunnel. Run a one
 | What you want to know | Use | What it measures |
 | --- | --- | --- |
 | Is a VPN connected on this device? | [VPN Status 0.2.0](vpn-mcp/) via CLI, Python, Node or MCP | Local OS profiles, interfaces and routes |
-| Which network, provider or adapter might explain my connection? | [Network dashboard](#network-dashboard) | Host diagnostics, public IP information and browser signals |
+| Can I check from a browser? | [Dashboard or extension](#network-dashboard) | The same local check on the computer running FastAPI |
 | Is a website visitor's public IP associated with a VPN? | [Optional visitor estimate](#website-visitors) | A lookup in your own GeoIP2 Anonymous IP database |
 
 > **Which device gets checked?** The local detector sees the machine running the process. A cloud assistant, container, WSL session or remote server may have a different network from your laptop. Run the detector on the device whose status you want to display.
 
 ## Quick start
 
-Install Git and Python 3.10 or later. The first installation downloads dependencies. After installation, the local status check works offline without an account, API key or dashboard.
+Install Git and Python 3.10 or later. The first installation downloads dependencies. After installation, the local status check works offline without an account, API key or dashboard. For the browser UI, follow [Network dashboard](#network-dashboard) after cloning.
 
 ```sh
 git clone https://github.com/Devansh7006/VPN-detector.git
@@ -144,32 +144,37 @@ The [visitor module](vpn-mcp/vpn_visitor.py) estimates whether a visitor's IP be
 
 ## Network dashboard
 
-The existing FastAPI and React dashboard provides a more detailed investigation view. It displays the public exit IP and approximate location, local LAN address, gateway, tunnel adapters, host information, provider hints and a filterable adapter table. The LAN address is a local address and cannot reveal a previous public ISP address.
+The dashboard and Chromium popup display a single local VPN result. Open the page for an initial check, then select **Check again** after changing your VPN. The timestamp records the last successful result. **Unavailable** means the check failed. Select **Try again** once the local service is available.
 
-From the repository root, activate the virtual environment and run the following.
+### Run locally
+
+From the repository root, use a Python 3.10+ environment. The dashboard dependencies are separate from the MCP installation. With the environment activated, run the following.
 
 ```sh
 python -m pip install -r requirements.txt
 python run.py
 ```
 
-The launcher opens [the dashboard](http://127.0.0.1:8000/) and serves [API documentation](http://127.0.0.1:8000/docs). Keep the dashboard local. It can contact public IP lookup services and browser STUN servers. Review exported reports for addresses and hardware identifiers before sharing them.
+The launcher opens [VPN Detector](http://127.0.0.1:8000/). No Node installation or external IP lookup is needed. The page requests only `GET /api/status` for its result. The endpoint uses the same local Python function as the CLI and MCP server and sends a non-cacheable response. A failed inspection returns HTTP 503.
 
-### How the dashboard estimates a provider
+For the optional Chromium popup, load the unpacked extension from the folder containing [manifest.json](manifest.json) in a browser that permits developer extensions. Keep the local server running at `127.0.0.1:8000`. The popup checks the server's device, even when the active browser tab points to a remote site.
 
-The [API](backend/api.py) combines [host interfaces](backend/system_inspector.py) with [public IP data](backend/network_detector.py). The [signature matcher](backend/signatures.py) assigns 70 points for a matching adapter, 45 for an autonomous system number, 40 for an organization or ISP, 35 for reverse DNS and 30 for a DNS resolver match. Matching evidence can combine for a provider. A score of 35 can trigger detection, and separate fallback rules can flag virtual adapters, hosting networks or proxies.
+### Diagnostic API
 
-**Why results can differ.** A cloud-hosted address can trigger the dashboard while the local tool reports `Not connected`. The dashboard score ranks heuristic matches. Even a displayed 100 cannot prove the provider, protocol or a working tunnel. For a simple on-device label, use VPN Status.
+The [API documentation](http://127.0.0.1:8000/docs) also lists the older diagnostic endpoints. The simplified UI does not call them. Keep the service local. The diagnostic routes can expose hardware and network information or contact external IP services.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | `/api/analyze` | Combine local diagnostics and public network information |
+| GET | `/api/status` | Read the local connection label |
+| GET | `/api/analyze` | Combine host diagnostics with public IP and provider estimates |
 | GET | `/api/adapters` | Inspect host network interfaces |
-| POST | `/api/webrtc-check` | Compare browser ICE candidates with network observations |
+| POST | `/api/webrtc-check` | Compare supplied browser ICE candidates with network observations |
 | GET | `/api/signatures` | List provider rules |
-| GET | `/api/export` | Download the JSON report |
+| GET | `/api/export` | Download the detailed JSON report |
 
-To work on the UI, keep the backend running. In a second terminal run `cd frontend-react`, `npm ci` and `npm run dev`. Vite forwards API requests to port 8000. Use `npm run build` to create the React bundle. Restart the backend to serve the new build.
+The older [signature matcher](backend/signatures.py) can flag a hosting network or proxy even when the device has no active tunnel. Its score is a heuristic. Use `/api/status` to match the dashboard.
+
+See the [frontend development guide](frontend-react/README.md) for build and testing instructions.
 
 ## Verification
 
