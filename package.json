@@ -1,5 +1,9 @@
 {
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.18"
+  "name": "vpn-detector",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix frontend-react run build",
+    "lint": "npm --prefix frontend-react run lint",
+    "test": "node --test vpn-mcp/node/status.test.mjs"
   }
 }

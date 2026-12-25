@@ -1,4 +1,4 @@
-# Verification · 0.2.0
+# Verification · 0.3.0
 
 ## Build phases
 
@@ -23,10 +23,11 @@ The Node tests require Node 20+ and the installed CLI on PATH. The Python suite 
 
 ## Results
 
-- Linux, Python 3.12 and 3.13 · 29 Python tests including a real MCP stdio initialization, discovery and invocation. Fixtures cover product names, custom interfaces, split routes, IPv6, unrelated virtual networks, inactive profiles, incorrect addresses, and error handling. The MCP tests check that one tool is exposed and that a successful result does not include private fixture values.
+- Linux, Python 3.12 and 3.13 · 32 Python tests including a real MCP stdio initialization, discovery and invocation. Fixtures cover product names, custom interfaces, split routes, IPv6, unrelated virtual networks, inactive profiles, incorrect addresses, and error handling. The MCP tests check that one tool is exposed and that a successful result does not include private fixture values.
 - Linux, Node 24 · 2 tests covering the installed CLI and a missing executable.
 - Optional database reader · Additional smoke check using [MaxMind's synthetic test file](https://github.com/maxmind/MaxMind-DB/blob/main/test-data/GeoIP2-Anonymous-IP-Test.mmdb), with the test clock set near its build date. Both a flagged and an unflagged fixture were checked. No production database is included.
-- Python statement coverage · 96% across the three runtime modules on Python 3.12. This measures executed code, not VPN detection accuracy.
+- Privacy checks · The main project includes six dashboard tests. They verify local-only access, response redaction, asset restrictions, cache headers, retired routes and concurrent requests. They run separately from the MCP suite.
+- Browser checks · The Linux Chromium dashboard was exercised at seven widths with a real local server. Refresh, theme, help, failed responses and malformed results were checked. Administrative policy prevented an actual unpacked extension test.
 
 ## Remaining device checks
 

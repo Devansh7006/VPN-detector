@@ -41,5 +41,7 @@ def check_visitor_ip(visitor_ip: str, database: str) -> str:
             ):
                 raise StatusUnavailable()
             return CONNECTED if record.get("is_anonymous_vpn") else DISCONNECTED
-    except (OSError, ValueError, TypeError, maxminddb.InvalidDatabaseError):
-        raise StatusUnavailable() from None
+    except Exception:  # noqa: BLE001, S110 - privacy boundary, no raw exception logs
+        # Never forward a database exception, which can contain a path or IP.
+        pass
+    raise StatusUnavailable()

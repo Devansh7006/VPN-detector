@@ -8,11 +8,10 @@ from contextlib import redirect_stderr, redirect_stdout
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
-
 import _vpn_platform as platforms
 from _vpn_platform import Evidence
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
 from vpn_status import StatusUnavailable, check_vpn_status, show
 
 
@@ -271,7 +270,6 @@ default 192.168.1.1 UGSc en0"""
 class Session(unittest.IsolatedAsyncioTestCase):
     async def test_mcp_success_and_failure(self):
         from mcp.server.fastmcp.exceptions import ToolError
-
         from vpn_status import create_server
 
         server = create_server()

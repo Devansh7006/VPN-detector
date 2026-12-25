@@ -6,7 +6,6 @@ import sys
 from ipaddress import ip_address
 
 import psutil
-
 from _vpn_platform import collect
 
 CONNECTED = "Connected"
@@ -114,8 +113,11 @@ def check_vpn_status() -> str:
         if incomplete:
             raise StatusUnavailable()
         return DISCONNECTED
-    except (OSError, psutil.Error, ValueError):
-        raise StatusUnavailable() from None
+    except Exception:  # noqa: BLE001, S110 - privacy boundary, no raw exception logs
+        # Provider errors can carry addresses, hostnames and paths. Raise outside
+        # the handler so even exception chaining cannot reveal native details.
+        pass
+    raise StatusUnavailable()
 
 
 def show():
@@ -131,7 +133,7 @@ def create_server():
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations
 
-    server = FastMCP("VPN Status", log_level="ERROR")
+    server = FastMCP("VPN Status", log_level="CRITICAL", debug=False)
     server.tool(
         annotations=ToolAnnotations(
             readOnlyHint=True,
@@ -140,6 +142,27 @@ def create_server():
             idempotentHint=True,
         )
     )(check_vpn_status)
+
+    @server.prompt()
+    def check_local_vpn() -> str:
+        """Check this computer once without sharing network details."""
+        return (
+            "Use check_vpn_status once with no arguments, only on the requested local device. "
+            "Return exactly Connected or Not connected. If unavailable, unexpected or on a "
+            "different device, return VPN status unavailable. Do not call other tools, "
+            "inspect IPs, request logs or change settings."
+        )
+
+    @server.prompt()
+    def review_vpn_integration() -> str:
+        """Review a display-only integration with synthetic fixtures."""
+        return (
+            "Review the status integration using only source and synthetic test fixtures. "
+            "Verify that only a label is returned, failures clear stale status, and no "
+            "network identifiers are exposed or logged. Never run a live probe, change "
+            "access or repeat personal data. Report relative file names and test totals."
+        )
+
     return server
 
 

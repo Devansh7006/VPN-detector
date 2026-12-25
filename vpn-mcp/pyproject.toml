@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vpn-detector-status"
-version = "0.2.0"
+version = "0.3.0"
 description = "On-demand VPN status for desktop projects, CLI and local MCP clients"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-dependencies = ["psutil>=5.9,<9", "mcp>=1.12,<2"]
+dependencies = ["psutil>=6,<9", "mcp>=1.25,<2"]
 
 [project.optional-dependencies]
 visitor = ["maxminddb>=2.6,<4"]

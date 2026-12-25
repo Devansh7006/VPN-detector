@@ -1,37 +1,51 @@
-# run.py
-"""
-Convenience launcher: Starts the VPN Analyzer server and automatically
-opens the interactive Web Dashboard in your default web browser.
-"""
+"""Local launcher for the private dashboard."""
 
-import sys
-import threading
-import time
+import os
+import socket
 import webbrowser
+from threading import Timer
+
 import uvicorn
 
-def open_browser():
-    time.sleep(1.2)
-    url = "http://127.0.0.1:8000"
-    print(f"\n[+] Opening Web Dashboard in default browser: {url} ...\n")
-    try:
-        webbrowser.open(url)
-    except Exception as e:
-        print(f"[!] Could not launch browser automatically: {e}")
+HOST = "127.0.0.1"
+PORT = 8000
+
+
+def main(*, open_browser=True):
+    from backend.api import app
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        if os.name == "nt":
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            listener.bind((HOST, PORT))
+        except OSError:
+            raise SystemExit(
+                "Local dashboard port unavailable. Close any other instance."
+            ) from None
+
+        config = uvicorn.Config(
+            app,
+            host=HOST,
+            port=PORT,
+            proxy_headers=False,
+            access_log=False,
+            server_header=False,
+            log_level="critical",
+            ws="none",
+            limit_concurrency=32,
+        )
+        print(
+            "VPN Detector · http://localhost:8000/ · Press Ctrl+C to stop.", flush=True
+        )
+        if open_browser:
+            timer = Timer(1, webbrowser.open, args=(f"http://{HOST}:{PORT}/",))
+            timer.daemon = True
+            timer.start()
+        uvicorn.Server(config).run(sockets=[listener])
+
 
 if __name__ == "__main__":
-    print("=" * 68)
-    print("        LAUNCHING VPN DETECTOR ENTERPRISE WEB DASHBOARD        ")
-    print("=" * 68)
-    print("  • Starting server at:  http://127.0.0.1:8000")
-    print("  • Swagger OpenAPI Doc: http://127.0.0.1:8000/docs")
-    print("  • Press Ctrl+C to terminate.")
-    print("=" * 68)
-
-    # Launch browser in a background thread after server start
-    threading.Thread(target=open_browser, daemon=True).start()
-
-    try:
-        uvicorn.run("backend.api:app", host="127.0.0.1", port=8000, reload=False, log_level="info")
-    except KeyboardInterrupt:
-        print("\n[*] Server shutdown cleanly.")
+    main()

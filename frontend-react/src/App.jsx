@@ -7,7 +7,7 @@ const endpoint = popup ? 'http://127.0.0.1:8000/api/status' : '/api/status'
 
 const labels = {
   pending: ['Checking…', 'Looking for an active VPN tunnel.'],
-  connected: ['Connected', 'An active VPN tunnel was detected.'],
+  connected: ['Connected', 'VPN activity detected on this device.'],
   disconnected: ['Not connected', 'No active VPN tunnel detected.'],
   error: ['Unavailable', 'Check that the local server is running, then try again.'],
 }
@@ -50,7 +50,7 @@ function Header({ theme, setTheme }) {
         <h2 id="help-title">How it works</h2>
         <p>VPN Detector checks the computer running the local server. It looks for a connected VPN profile or an active tunnel using network interfaces and routes.</p>
         <p>Split tunnels and mesh networks can count as connected. Router VPNs and browser proxies may be invisible to this check.</p>
-        <p>The check runs when you open this page or select <strong>Check again</strong>. It never changes your connection or sends network details to an external service.</p>
+        <p>The check runs on this computer. Only the result reaches this page. IP addresses and device details stay out of the response.</p>
       </dialog>
     </header>
   )
@@ -67,7 +67,7 @@ export default function App() {
     const timeout = setTimeout(() => controller.abort(), 10000)
     async function check() {
       try {
-        const response = await fetch(endpoint, { signal: controller.signal, cache: 'no-store' })
+        const response = await fetch(endpoint, { signal: controller.signal, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' })
         if (!response.ok) throw new Error()
         const { status } = await response.json()
         if (status !== 'Connected' && status !== 'Not connected') throw new Error()

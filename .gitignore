@@ -42,3 +42,14 @@ scan_*.py
 Thumbs.db
 desktop.ini
 *.log
+
+# Local-only configuration, databases and test artifacts
+*.mmdb
+*.pcap*
+*.har
+*.local.json
+*.local.toml
+.venv*/
+.coverage
+.pytest_cache/
+.ruff_cache/

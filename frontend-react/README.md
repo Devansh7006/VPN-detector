@@ -11,10 +11,10 @@ npm ci
 npm run dev
 ```
 
-Vite proxies the API on port 5173. Use `npm run lint` and `npm run build` before publishing. The local server prefers the generated dist folder when present. Restart the server after building.
+Vite proxies the API on port 5173. Use `npm run lint` and `npm run build` before publishing. The backend serves only the bundled frontend folder. Restart it after publishing a build.
 
 ## Publish the bundle
 
-Copy the contents of dist into the repository's frontend folder, removing superseded hashed assets. Commit the source and bundle together. Both the Python launcher's fallback and the extension manifest use frontend/index.html. Keep asset references relative and include the Inter license.
+Copy the contents of dist into the repository's frontend folder, removing superseded hashed assets. Commit the source and bundle together. Both the Python launcher and the extension manifest use frontend/index.html. Keep asset references relative and include the Inter license.
 
 Check mobile and desktop sizes, both themes, the help dialog, refresh and failure recovery. For a popup test, run the local API and load the directory containing manifest.json as an unpacked extension. The popup requests only the local loopback endpoint.

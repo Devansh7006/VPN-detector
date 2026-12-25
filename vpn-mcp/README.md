@@ -1,4 +1,4 @@
-# VPN Status · 0.2.0
+# VPN Status · 0.3.0
 
 A read-only add-on for VPN-Detector. Ask once and see **Connected** or **Not connected**. It never blocks, changes login behavior, configures a VPN or sends an IP to a lookup service. The local check works offline after installation.
 
@@ -30,10 +30,10 @@ The status command prints one line. Both successful answers exit with code 0. If
 
 ## 2. Connect your assistant
 
-1. The last command above prints two snippets using your actual installed executable. It does not change your settings.
+1. The last command prints path-free snippets for clients that can find vpn-status-mcp on PATH. Append `--save-local` for private snippets containing the absolute path. They are created as vpn-status-mcp.json and vpn-status-codex.toml in the virtual environment. Never share the private snippets.
 2. For local Codex, merge the TOML section into ~/.codex/config.toml. For a client accepting mcpServers JSON, merge the JSON entry into its existing server configuration. Use just the matching snippet. Keep the virtual environment in place.
 3. For Codex project skills, copy the whole skills/vpn-status folder to .agents/skills/vpn-status inside your project. For Claude Code use .claude/skills/vpn-status. The Markdown skill explains usage. The installed executable does the check.
-4. Reload your client. Ask **“Use vpn-status to check this device once.”** The server has one read-only stdio tool, check_vpn_status, with no arguments. Running vpn-status-mcp by itself waits for a client.
+4. Reload your client. Ask **“Use vpn-status to check this device once.”** The server has one read-only stdio tool, check_vpn_status, with no arguments. Running vpn-status-mcp by itself waits for a client. Clients with prompt support also offer check_local_vpn and review_vpn_integration. See [prompts by assistant](docs/PROMPTS.md).
 
 The MCP client may send the returned label to its model under its own privacy settings. No adapter list, IP, provider or route is included in the tool response.
 
@@ -49,4 +49,4 @@ The MCP client may send the returned label to its model under its own privacy se
 
 Connected means the OS reported a VPN or the local evidence suggests an active tunnel. This includes split tunnels and mesh connections, which may carry only some traffic. Not connected means no qualifying signal was found. It cannot prove that all traffic is direct. The optional website estimate means the visitor IP is or is not listed as an anonymous VPN at lookup time.
 
-This folder is a standalone distribution. The dashboard now uses this same status function. Detailed diagnostics remain separate. MIT licensed.
+This folder is a standalone distribution. The dashboard now uses this same status function. Legacy diagnostic routes have been removed. MIT licensed.

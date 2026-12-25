@@ -2,13 +2,13 @@
 
 Check whether the current device appears to have an active VPN tunnel. Run a one-line check from a terminal, add a status label to a desktop app, or ask a coding assistant through the Model Context Protocol (MCP).
 
-**[Quick start](#quick-start) · [Assistant setup](#connect-an-ai-assistant) · [Detection rules](#how-local-detection-works) · [App integration](#integrate-the-status-label) · [Dashboard](#network-dashboard) · [Tests](#verification)**
+**[AI prompts](vpn-mcp/docs/PROMPTS.md) · [Privacy](PRIVACY.md) · [Quick start](#quick-start) · [Assistant setup](#connect-an-ai-assistant) · [Detection rules](#how-local-detection-works) · [App integration](#integrate-the-status-label) · [Dashboard](#network-dashboard) · [Tests](#verification)**
 
 ## Choose the right check
 
 | What you want to know | Use | What it measures |
 | --- | --- | --- |
-| Is a VPN connected on this device? | [VPN Status 0.2.0](vpn-mcp/) via CLI, Python, Node or MCP | Local OS profiles, interfaces and routes |
+| Is a VPN connected on this device? | [VPN Status 0.3.0](vpn-mcp/) via CLI, Python, Node or MCP | Local OS profiles, interfaces and routes |
 | Can I check from a browser? | [Dashboard or extension](#network-dashboard) | The same local check on the computer running FastAPI |
 | Is a website visitor's public IP associated with a VPN? | [Optional visitor estimate](#website-visitors) | A lookup in your own GeoIP2 Anonymous IP database |
 
@@ -16,12 +16,9 @@ Check whether the current device appears to have an active VPN tunnel. Run a one
 
 ## Quick start
 
-Install Git and Python 3.10 or later. The first installation downloads dependencies. After installation, the local status check works offline without an account, API key or dashboard. For the browser UI, follow [Network dashboard](#network-dashboard) after cloning.
+Use Python 3.10 or newer. Download the source ZIP or clone the repository and open the folder containing `run.py`. The first install downloads dependencies. Status checks run locally after installation.
 
-```sh
-git clone https://github.com/Devansh7006/VPN-detector.git
-cd VPN-detector
-```
+For the [browser dashboard](#network-dashboard), install the dashboard dependencies. For the CLI and MCP, follow the quick start below. The two installations can share a virtual environment.
 
 Run the commands for your platform from the repository root.
 
@@ -53,10 +50,10 @@ The exit code tells you whether the check succeeded. Read the output to distingu
 
 The **MCP server** runs the local check. The **agent skill** teaches a coding assistant when to call it and how to add the same label to an application.
 
-1. **Generate configuration.** Run `.venv/bin/python vpn-mcp/config.py` on macOS or Linux, or `.\.venv\Scripts\python.exe vpn-mcp\config.py` in PowerShell. The script prints JSON and TOML with the installed server's absolute path. It leaves your configuration unchanged.
+1. **Generate configuration.** Run `.venv/bin/python vpn-mcp/config.py` on macOS or Linux, or `.\.venv\Scripts\python.exe vpn-mcp\config.py` in PowerShell. The script prints path-free examples for clients that can find `vpn-status-mcp` on PATH. For a GUI client that needs an absolute path, add `--save-local` to create `vpn-status-mcp.json` and `vpn-status-codex.toml` inside the virtual environment. Keep those private snippets on this machine.
 2. **Register the server.** Merge the TOML section into `~/.codex/config.toml` for local Codex, or use the JSON entry for clients supporting `mcpServers`. Keep the virtual environment in place. The client starts `vpn-status-mcp` over standard input and output.
 3. **Install the optional skill.** Copy the entire [vpn-status folder](vpn-mcp/skills/vpn-status/), including its references, into your target project's `.agents/skills/vpn-status/` for Codex or `.claude/skills/vpn-status/` for Claude Code.
-4. **Reload the client** and confirm it lists one tool, `check_vpn_status`. It accepts no arguments. Try the prompt below.
+4. **Reload the client** and confirm it lists one tool, `check_vpn_status`. It accepts no arguments. Clients supporting MCP prompts can discover `check_local_vpn` and `review_vpn_integration`. The [copyable prompt library](vpn-mcp/docs/PROMPTS.md) covers ChatGPT, Codex, Claude Desktop, Claude Code, Cursor, Gemini CLI, Copilot, Windsurf and Antigravity. A hosted assistant needs a supported connection to the intended device.
 
 > Use vpn-status to check this device once. Show only Connected or Not connected. If the check fails, say VPN status unavailable.
 
@@ -148,39 +145,32 @@ The dashboard and Chromium popup display a single local VPN result. Open the pag
 
 ### Run locally
 
-From the repository root, use a Python 3.10+ environment. The dashboard dependencies are separate from the MCP installation. With the environment activated, run the following.
+From the project root, create and activate a virtual environment if needed. On macOS or Linux use `python3 -m venv .venv` and `source .venv/bin/activate`. On Windows use `py -m venv .venv` and `.\.venv\Scripts\Activate.ps1`. Then run the following.
 
 ```sh
 python -m pip install -r requirements.txt
 python run.py
 ```
 
-The launcher opens [VPN Detector](http://127.0.0.1:8000/). No Node installation or external IP lookup is needed. The page requests only `GET /api/status` for its result. The endpoint uses the same local Python function as the CLI and MCP server and sends a non-cacheable response. A failed inspection returns HTTP 503.
+The launcher opens [VPN Detector](http://localhost:8000/). No Node installation or external IP lookup is needed. The page requests only `GET /api/status` for its result. The endpoint uses the same local Python function as the CLI and MCP server and sends a non-cacheable response. A failed inspection returns HTTP 503.
 
-For the optional Chromium popup, load the unpacked extension from the folder containing [manifest.json](manifest.json) in a browser that permits developer extensions. Keep the local server running at `127.0.0.1:8000`. The popup checks the server's device, even when the active browser tab points to a remote site.
+For the optional Chromium popup, extract the extension ZIP and load the unpacked folder containing [manifest.json](manifest.json) in a browser that permits developer extensions. Keep the local server running on port 8000. The popup checks the server's device, even when the active browser tab points to a remote site.
 
-### Diagnostic API
+### Local API and privacy
 
-The [API documentation](http://127.0.0.1:8000/docs) also lists the older diagnostic endpoints. The simplified UI does not call them. Keep the service local. The diagnostic routes can expose hardware and network information or contact external IP services.
+`GET /api/status` returns only `{"status":"Connected"}` or `{"status":"Not connected"}`. An unavailable or busy check returns HTTP 503 with a generic message. No request body, credentials or query parameters are needed.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/status` | Read the local connection label |
-| GET | `/api/analyze` | Combine host diagnostics with public IP and provider estimates |
-| GET | `/api/adapters` | Inspect host network interfaces |
-| POST | `/api/webrtc-check` | Compare supplied browser ICE candidates with network observations |
-| GET | `/api/signatures` | List provider rules |
-| GET | `/api/export` | Download the detailed JSON report |
+This release retires the earlier reports, exports, provider lookups and diagnostic routes. The launchers bind to loopback, turn off request logging and serve a fixed set of UI assets. Use the dashboard on a trusted single-user computer. Other local processes can access the status. Public hosting is outside the supported deployment model.
 
-The older [signature matcher](backend/signatures.py) can flag a hosting network or proxy even when the device has no active tunnel. Its score is a heuristic. Use `/api/status` to match the dashboard.
-
-See the [frontend development guide](frontend-react/README.md) for build and testing instructions.
+[Privacy and upgrade notes](PRIVACY.md) · [Frontend development](frontend-react/README.md)
 
 ## Verification
 
 With the status package installed, activate the virtual environment using `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell. Run these from the repository root. The Node tests require Node.js 20+ and the CLI on PATH.
 
 ```sh
+python -m pip install -r requirements-dev.txt ./vpn-mcp
+python -m unittest backend.check_privacy -v
 python -m unittest discover -s vpn-mcp/tests -v
 node --test vpn-mcp/node/status.test.mjs
 ```
@@ -189,4 +179,4 @@ The suite includes simulated interfaces, split routes, unavailable data, databas
 
 ## License
 
-[MIT](LICENSE) · [Devansh Goyal](https://github.com/Devansh7006)
+[MIT](LICENSE)

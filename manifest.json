@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "VPN Detector",
-  "description": "Check the local VPN status using VPN Detector on this computer.",
-  "version": "1.1",
+  "description": "Check VPN status locally. No browsing history or site access needed.",
+  "version": "1.2",
   "action": {
     "default_popup": "frontend/index.html"
   },
@@ -11,7 +11,8 @@
     "48": "icon48.png",
     "128": "icon128.png"
   },
-  "host_permissions": [
-    "http://127.0.0.1:8000/*"
-  ]
+  "host_permissions": ["http://127.0.0.1:8000/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; font-src 'self' data:; connect-src http://127.0.0.1:8000; base-uri 'none'; form-action 'none'"
+  }
 }
