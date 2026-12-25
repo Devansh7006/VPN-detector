@@ -1,0 +1,12 @@
+build/
+dist/
+*.egg-info/
+*.mmdb
+.venv/
+__pycache__/
+*.pyc
+.coverage
+.ruff_cache/
+.pytest_cache/
+!tests/
+!tests/test_*.py
