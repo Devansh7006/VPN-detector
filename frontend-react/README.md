@@ -1,20 +1,31 @@
 # VPN Detector UI
 
-The FastAPI dashboard and Chromium popup share this React application. The only network request for status is a single GET to `/api/status` per check. On success the server supplies exactly `Connected` or `Not connected`. Network errors, invalid responses and timeouts show a retry action. The browser stores only the theme preference.
+The [dashboard and Chromium popup](../docs/dashboard.md) use this React application. Every check requests `GET /api/status` once. Timeouts, invalid responses, and network errors clear the result and offer a retry. The only browser preference stored locally is the theme.
 
-## Develop
+## Development
 
-Start the [local API](../README.md#network-dashboard) on port 8000. Then run these commands from this directory with Node.js 22.12+ and npm.
+Install the [dashboard dependencies](../README.md#network-dashboard) and activate the Python environment. From the repository root, start the loopback service in one terminal.
 
 ```sh
-npm ci
-npm run dev
+python api.py
 ```
 
-Vite proxies the API on port 5173. Use `npm run lint` and `npm run build` before publishing. The backend serves only the bundled frontend folder. Restart it after publishing a build.
+In a second terminal, run these commands from the repository root with Node.js 22.12+ and npm.
 
-## Publish the bundle
+```sh
+npm --prefix frontend-react ci
+npm --prefix frontend-react run dev
+```
 
-Copy the contents of dist into the repository's frontend folder, removing superseded hashed assets. Commit the source and bundle together. Both the Python launcher and the extension manifest use frontend/index.html. Keep asset references relative and include the Inter license.
+Open [the Vite development server](http://127.0.0.1:5173/). Vite forwards status requests to the service on port 8000. The Python launcher serves the checked-in bundle and will only show changes after rebuilding and restarting.
 
-Check mobile and desktop sizes, both themes, the help dialog, refresh and failure recovery. For a popup test, run the local API and load the directory containing manifest.json as an unpacked extension. The popup requests only the local loopback endpoint.
+## Updating the bundle
+
+```sh
+npm run lint
+npm run build
+```
+
+Review `frontend-react/dist/`, then copy its contents into `frontend/`. Remove superseded hashed assets from `frontend/assets/`. Keep asset URLs relative and include the Inter license. Commit the source, lockfile changes, and updated bundle together.
+
+Restart the local service. Check small and large viewports, both themes, keyboard navigation, the help dialog, refresh, and recovery after an unavailable response. For popup changes, [package and load the extension](../docs/dashboard.md#chromium-extension) in a browser that allows developer extensions.

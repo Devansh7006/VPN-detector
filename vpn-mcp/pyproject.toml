@@ -5,11 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vpn-detector-status"
 version = "0.3.0"
-description = "On-demand VPN status for desktop projects, CLI and local MCP clients"
+description = "Read-only local VPN status for Python applications, the command line and MCP clients"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 dependencies = ["psutil>=6,<9", "mcp>=1.25,<2"]
+keywords = ["vpn", "vpn-detection", "mcp", "cli", "privacy"]
+
+[project.urls]
+Repository = "https://github.com/Devansh7006/VPN-detector"
+Documentation = "https://github.com/Devansh7006/VPN-detector/tree/main/vpn-mcp"
+Issues = "https://github.com/Devansh7006/VPN-detector/issues"
 
 [project.optional-dependencies]
 visitor = ["maxminddb>=2.6,<4"]

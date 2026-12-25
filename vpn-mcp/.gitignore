@@ -8,5 +8,3 @@ __pycache__/
 .coverage
 .ruff_cache/
 .pytest_cache/
-!tests/
-!tests/test_*.py

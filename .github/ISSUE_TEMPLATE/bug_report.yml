@@ -1,0 +1,42 @@
+name: Bug report
+description: Report an incorrect VPN status, setup issue, or other unexpected behavior.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use synthetic examples only. Omit IP addresses, hostnames, local paths, screenshots, logs, and private configuration.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Where did this happen?
+      options:
+        - Dashboard
+        - Chromium extension
+        - Command line
+        - MCP server or agent skill
+        - Python or Node.js integration
+        - Website visitor estimate
+        - Documentation or setup
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and relevant software versions
+      placeholder: Windows 11, Python 3.12
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: For detection issues, mention whether the VPN was disconnected, split tunnel, or full tunnel.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Describe what you expected and the status or generic error you saw.
+    validations:
+      required: true

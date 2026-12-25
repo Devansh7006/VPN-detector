@@ -1,18 +1,35 @@
 # How the detector makes its decision
 
-## Local decision
+The CLI, MCP server and Python applications call the same [decision function](../vpn_status.py). The [platform collector](../_vpn_platform.py) reads OS-specific evidence. No packet capture, third-party IP lookup or AI inference is involved in this decision.
 
-1. Read interface state and addresses once via psutil. Ignore hardware addresses, loopback, link-local, multicast and unspecified IPs. No packet capture, peer probes or public address queries.
-2. Prefer an explicit active OS VPN profile when available. An installed app or disconnected profile does not qualify.
-3. Otherwise require a live interface with a usable address. Look for known tunnel types, bounded adapter names or driver descriptions. Exclude common bridge, VM and container link types where the OS reports them.
-4. Look for relevant routes on that interface, including split and policy routes. Exclude self-address routes and scoped macOS default routes that can occur on idle system tunnels. If corresponding route tables are available but show no qualifying routes, do not count the adapter. Route presence does not confirm successful delivery.
-5. If optional OS utilities are missing or time out, fall back to distinctive product names, recognized secure tunnel types or a typed point-to-point tun device. Generic utun and TAP names alone are insufficient. A failed primary adapter read or inconsistent address snapshot raises an error.
+| Platform | Evidence used when available |
+| --- | --- |
+| Windows | Connected user and system VPN profiles from `Get-VpnConnection`, active adapter descriptions and routes from PowerShell |
+| macOS | Connected services from `scutil --nc list` and routes from `netstat -rn` |
+| Linux | Active NetworkManager VPN profiles, kernel link types and IPv4/IPv6 routes across tables via `nmcli` and `ip` |
 
-On Linux the detector reads active NetworkManager VPN profiles where available, plus iproute2 JSON for link kinds and both IP families across routing tables. On macOS it reads scutil network connections and netstat routes. On Windows it reads current and all-user VPN profiles, active adapter descriptions and routes through a fixed noninteractive PowerShell command. Only the final label leaves the MCP tool. Local commands are optional and time bounded.
+## Decision order
 
-## Why the rules differ from the legacy diagnostic API
+1. **Read interfaces.** The detector reads interface states and addresses with `psutil`. It ignores MAC addresses, loopback, unspecified, multicast and link-local addresses. If basic inspection fails, it reports an error.
+2. **Check active profiles.** A connected OS VPN profile is sufficient for `Connected`. Merely installing a client or saving a profile is insufficient.
+3. **Find tunnel candidates.** Otherwise, an interface must be up, have a usable IP and match a tunnel type, driver description or recognized name. The rules exclude known virtual bridges and container links. A custom-named Linux interface can qualify through its WireGuard link type.
+4. **Check routes.** A qualifying route through a candidate counts, including routes to selected subnets. The detector skips self-address routes and certain idle macOS routes. If the route tables cover all its address families and there is no qualifying route, the candidate is rejected.
+5. **Handle missing evidence.** If route information is incomplete, the detector accepts narrower signals such as a recognized product name, certain tunnel types or a point-to-point Linux TUN interface. A generic `utun` or `tap` name alone is insufficient. If no candidate qualifies, a usable snapshot produces `Not connected`. Inconsistent interface data can produce an error.
 
-In the original VPN-detector checkout ec88e87, backend/signatures.py could mark a hosting network, a proxy flag or the presence of a listed adapter as a VPN. The first status tool relied heavily on names. This release deliberately excludes DNS resolver choice, ISP, standalone MTU, foreign location, hosting status and generic proxy flags. They are common in ordinary networks. A DNS-only Cloudflare setup, for instance, does not establish a device traffic tunnel.
+## Examples
+
+Each example assumes there are no other active tunnels.
+
+| Observation | Expected local result | Reason |
+| --- | --- | --- |
+| A work VPN routes only a private subnet | `Connected` | A split tunnel can carry selected traffic while the ordinary default route remains active. |
+| A saved VPN profile is disconnected and its adapter is down | `Not connected` | Neither the saved profile nor an inactive adapter counts. |
+| The only candidate is an idle macOS tunnel with a link-local address | `Not connected` | The interface has no usable address for this check. |
+| The OS denies access to the interface snapshot | `VPN status unavailable` | An inspection error is kept separate from a negative result. |
+
+## Signals excluded from the decision
+
+DNS resolver choice, ISP, location, hosting status, MTU and generic proxy flags can all occur on ordinary connections. A DNS-only configuration, for example, can change name resolution without creating a VPN tunnel. The detector never infers a VPN from those signals.
 
 ## What public documentation supports
 
@@ -26,7 +43,7 @@ In the original VPN-detector checkout ec88e87, backend/signatures.py could mark 
 | [Tailscale userspace mode](https://tailscale.com/docs/concepts/userspace-networking) | Some configurations function as application proxies with no visible tunnel adapter. |
 | [MaxMind Anonymous IP](https://dev.maxmind.com/geoip/docs/databases/anonymous-ip/) | A registered anonymous VPN range is a specific flag. A hosting provider or proxy alone does not establish VPN usage. |
 
-These are public references and engineering inferences. They do not disclose private provider rules. Product-name matches are heuristics, not certification by those providers.
+These rules are based on public documentation and local observations. A product name match does not imply certification by a provider.
 
 ## What can still go wrong
 

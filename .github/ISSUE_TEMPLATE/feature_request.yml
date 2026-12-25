@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an improvement to local detection, integrations, or documentation.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the use case without sharing private network information or configuration.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would improve the experience?
+      description: Explain the expected behavior and how someone could verify it.
+    validations:
+      required: true

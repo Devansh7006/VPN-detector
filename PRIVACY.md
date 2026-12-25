@@ -19,7 +19,7 @@ The operating system, browser, third-party extensions, network administrator and
 - Start the dashboard using `python run.py` or `python api.py`. Both bind to loopback. Stop with Ctrl+C. Do not put this device-status service behind a public reverse proxy, port forward or public tunnel.
 - The HTTP server rejects remote peers, unknown hosts, ordinary cross-site browser requests and query strings. It serves only the packaged interface, its assets and `GET /api/status`. There is no authentication between processes on the same device. Local apps and appropriately permissioned browser extensions can request the label.
 - Keep `.venv`, downloaded databases, private config, logs and real network dumps outside version control and releases. Use synthetic data in pull requests and issue reports. Never upload a full environment folder.
-- Install the browser extension from the dedicated extension ZIP after extracting it. The browser must permit unpacked extensions. The extension only requests access to the local HTTP service. It does not inspect open tabs or history.
+- Follow the [packaging instructions](docs/dashboard.md#chromium-extension) to build and extract the dedicated extension ZIP. The browser must permit unpacked extensions. The extension only requests access to the local HTTP service. It does not inspect open tabs or history.
 - Prefer the CLI without an AI client if the connection label itself is sensitive. Client-side privacy rules still apply when using prompts. Do not paste personal details, tool logs or screenshots into an assistant.
 
 ## Upgrade from the diagnostic dashboard
